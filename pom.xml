@@ -5,12 +5,12 @@
 	<parent>
 		<groupId>org.scijava</groupId>
 		<artifactId>pom-scijava</artifactId>
-		<version>43.0.0</version>
+		<version>45.1.0</version>
 	</parent>
 
 	<groupId>org.janelia.saalfeldlab</groupId>
 	<artifactId>n5-viewer_fiji</artifactId>
-	<version>6.2.1-SNAPSHOT</version>
+	<version>6.2.2-alpha-SNAPSHOT</version>
 
 	<name>N5 Viewer for Fiji</name>
 	<description>BigDataViewer-based visualization tool for N5 datasets</description>
@@ -128,26 +128,25 @@
 		<license.skipUpdateLicense>true</license.skipUpdateLicense>
 		<license.skipUpdateProjectLicense>true</license.skipUpdateProjectLicense>
 
-		<scijava.jvm.version>8</scijava.jvm.version>
-
 		<!-- NB: Deploy releases to the SciJava Maven repository. -->
 		<releaseProfiles>sign,deploy-to-scijava</releaseProfiles>
 
 		<alphanumeric-comparator.version>1.4.1</alphanumeric-comparator.version>
 
 		<bigdataviewer-core.version>10.6.1</bigdataviewer-core.version>
-		<bigdataviewer-vistools.version>1.0.0-beta-36</bigdataviewer-vistools.version>
 
-		<n5.version>4.0.0</n5.version>
-		<n5-aws-s3.version>5.0.0</n5-aws-s3.version>
+		<n5.version>4.0.4-alpha</n5.version>
+		<n5-aws-s3.version>5.1.1-alpha</n5-aws-s3.version>
 		<n5-blosc.version>2.0.0</n5-blosc.version>
-		<n5-google-cloud.version>6.0.0</n5-google-cloud.version>
-		<n5-hdf5.version>3.0.0</n5-hdf5.version>
-		<n5-ij.version>5.0.0</n5-ij.version>
-		<n5-imglib2.version>8.0.0</n5-imglib2.version>
-		<n5-universe.version>3.0.0</n5-universe.version>
-		<n5-zarr.version>2.0.0</n5-zarr.version>
+		<n5-imglib2.version>8.0.2-alpha</n5-imglib2.version>
+		<n5-google-cloud.version>6.0.2-alpha</n5-google-cloud.version>
+        <n5-hdf5.version>3.0.1-alpha</n5-hdf5.version>
+		<n5-ij.version>5.0.1-alpha</n5-ij.version>
+        <n5-universe.version>4.0.0-alpha</n5-universe.version>
+		<n5-zarr.version>2.0.4-alpha</n5-zarr.version>
 		<n5-zstandard.version>2.0.0</n5-zstandard.version>
+		<n5-factory-spi.version>0.1.0-alpha</n5-factory-spi.version>
+		<n5-factory.version>0.1.0-alpha</n5-factory.version>
 
 	</properties>
 
@@ -159,10 +158,6 @@
 		<dependency>
 			<groupId>sc.fiji</groupId>
 			<artifactId>bigdataviewer-core</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>sc.fiji</groupId>
-			<artifactId>bigdataviewer-vistools</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.scijava</groupId>
@@ -286,6 +281,17 @@
 							</configuration>
 						</execution>
 					</executions>
+				</plugin>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-javadoc-plugin</artifactId>
+					<configuration>
+						<!-- NB: after `install`, the project's own jar (which has an Automatic-Module-Name)
+						     appears to make the plugin run in module mode and derive module descriptors
+						     for all dependencies. That fails for ome:turbojpeg, which has a class in the
+						     default package. Legacy mode keeps javadoc on the classpath. -->
+						<legacyMode>true</legacyMode>
+					</configuration>
 				</plugin>
 			</plugins>
 		</pluginManagement>

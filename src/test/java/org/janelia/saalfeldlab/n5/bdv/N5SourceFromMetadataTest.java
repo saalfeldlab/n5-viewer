@@ -6,6 +6,7 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.util.Optional;
 
 import org.janelia.saalfeldlab.n5.DatasetAttributes;
@@ -23,6 +24,7 @@ import org.janelia.saalfeldlab.n5.universe.metadata.N5ViewerDatasetMetadataWrite
 import org.janelia.saalfeldlab.n5.universe.metadata.canonical.CanonicalMetadata;
 import org.janelia.saalfeldlab.n5.universe.metadata.canonical.CanonicalMetadataParser;
 import org.janelia.saalfeldlab.n5.universe.translation.TranslatedN5Reader;
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -35,7 +37,7 @@ import net.imglib2.util.Intervals;
 
 public class N5SourceFromMetadataTest {
 
-	static private String testDirPath = System.getProperty("user.home") + "/tmp/n5-test";
+	private String testDirPath;
 	static private String testBaseDatasetName = "/test/bdvSourceMetadata";
 
 	private N5FSWriter n5;
@@ -44,6 +46,7 @@ public class N5SourceFromMetadataTest {
 	public void before() {
 
 		try {
+			testDirPath = Files.createTempDirectory("n5-viewer-test-").toFile().getCanonicalPath();
 			n5 = new N5FSWriter(testDirPath);
 
 			final ArrayImg<ByteType, ByteArray> img = ArrayImgs.bytes(7, 5, 3);
@@ -83,6 +86,13 @@ public class N5SourceFromMetadataTest {
 		}
 	}
 
+	@After
+	public void after() {
+
+		if (n5 != null)
+			n5.remove();
+	}
+
 	@Test
 	public void sixDimTests() {
 
@@ -101,15 +111,16 @@ public class N5SourceFromMetadataTest {
 		final long[] sz3 = new long[]{3, 11, 13};
 		final int nt3 = 1;
 
-		final String xlationBase = "include \"n5\";\n"
-				+ "def genAxes( $lbls; $unit ): axesFromLabels( $lbls ;\"mm\") | "
+		final String xlationBase = "include \"tree\"; include \"deprecated\";\n"
+				+ "def genAxes( $lbls; $unit ): axesFromLabels( $lbls ; $unit ) | "
 				+ "map(. += {\"name\":.label} | del(.label));\n"
 				+ "\n"
-				+ "def setMeta: identityAsFlatAffine(6) as $id | \n"
+				+ "def identity6: [range(42)] | map(if . %% 8 == 0 then 1 else 0 end);\n"
+				+ "def setMeta: identity6 as $id | \n"
 				+ " . + arrayUnitAxisToTransform( $id;\n"
 				+ "	     \"mm\"; \n"
 				+ "	     genAxes( %s ;\"mm\"));\n"
-				+ "addPaths | getSubTree(\"%s\") |= (.attributes |= setMeta)";
+				+ "addPaths | getSubTree(\"%s\") |= setAttrs(setMeta)";
 
 		checkTranslatedSizes(String.format(xlationBase, axisOrder1, dataset), dataset, nt1, sz1, "1");
 		checkTranslatedSizes(String.format(xlationBase, axisOrder2, dataset), dataset, nt2, sz2, "2");
