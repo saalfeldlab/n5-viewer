@@ -26,7 +26,7 @@ import net.imglib2.realtransform.AffineTransform3D;
  * <p>
  * When used in the context of bigdataviewer, callers are responsible for
  * requesting one (e.g. {@code viewerPanel.requestRepaint()}) after
- * {@link #alignTo(String)}.
+ * {@link #transformTo(String)}.
  */
 public class CoordinateSystemSourceTransformer {
 
