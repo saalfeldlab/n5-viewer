@@ -282,6 +282,17 @@
 						</execution>
 					</executions>
 				</plugin>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-javadoc-plugin</artifactId>
+					<configuration>
+						<!-- NB: after `install`, the project's own jar (which has an Automatic-Module-Name)
+						     appears to make the plugin run in module mode and derive module descriptors
+						     for all dependencies. That fails for ome:turbojpeg, which has a class in the
+						     default package. Legacy mode keeps javadoc on the classpath. -->
+						<legacyMode>true</legacyMode>
+					</configuration>
+				</plugin>
 			</plugins>
 		</pluginManagement>
 	</build>
